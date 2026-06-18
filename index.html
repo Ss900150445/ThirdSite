@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>極簡佳句時鐘日曆</title>
+    <style>
+        /* 基礎設定與深灰色背景 */
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #2c2c2c; /* 深灰色背景 */
+            font-family: "Microsoft JhengHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+
+        /* 左右兩大區塊排版 */
+        .container {
+            display: flex;
+            width: 1000px; /* 稍微拉寬整體，讓大日曆更好放 */
+            height: 520px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* 左邊：中文佳句區塊（深棕色） */
+        .left-box {
+            flex: 1;
+            background-color: #4a3525; /* 深棕色背景 */
+            color: #f5efe6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+            text-align: center;
+            z-index: 1;
+        }
+
+        #quote {
+            font-size: 24px;
+            line-height: 1.6;
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: opacity 0.5s ease;
+        }
+
+        /* 右邊：日曆與傳統時鐘區塊（純淺黃色） */
+        .right-box {
+            width: 450px; /* 寬度稍微放大 */
+            background-color: #fefae0; /* 淺黃色背景 */
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-left: 2px solid #dda15e;
+        }
+
+        /* 放大版日曆與時間秒數文字框（專屬 beauty.jpg 背景） */
+        .calendar-box {
+            font-size: 24px; /* 字體放大 */
+            font-weight: bold;
+            margin-bottom: 40px;
+            color: #111;
+            padding: 22px 35px; /* 內襯加大，讓方框變大 */
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            text-align: center;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.4); /* 半透明白底與背景圖融合 */
+            z-index: 2;
+            width: 80%; /* 寬度加寬 */
+            box-sizing: border-box;
+        }
+
+        /* 只有日曆框內部鋪滿 beauty.jpg */
+        .calendar-box::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('beauty.jpg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.4; /* 淡化風景圖（40% 不透明度，圖片更清晰一點點） */
+            z-index: -1;  /* 讓圖片留在文字後面 */
+        }
+
+        /* 傳統時鐘外觀（專屬 cloud.jpg 背景） */
+        .clock {
+            width: 220px;
+            height: 220px;
+            border: 8px solid #283618;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1), 0 8px 16px rgba(0,0,0,0.1);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.6); 
+            z-index: 2;
+        }
+
+        /* 只有時鐘內部鋪滿 cloud.jpg */
+        .clock::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('cloud.jpg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.35;
+            z-index: 0;
+        }
+
+        /* 時鐘整點數字 */
+        .number {
+            position: absolute;
+            font-weight: bold;
+            font-size: 18px;
+            color: #283618;
+            width: 100%;
+            text-align: center;
+            z-index: 2;
+        }
+        .num12 { top: 8px; }
+        .num3  { top: 98px; right: 12px; text-align: right; width: auto; }
+        .num6  { bottom: 8px; }
+        .num9  { top: 98px; left: 12px; text-align: left; width: auto; }
+
+        /* 時鐘中心點 */
+        .clock::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #bc6c25;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        /* 指針通用設定 */
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+            z-index: 5;
+        }
+
+        /* 時分秒針各自樣式 */
+        .hour-hand { width: 6px; height: 55px; background-color: #283618; margin-left: -3px; }
+        .min-hand { width: 4px; height: 75px; background-color: #606c38; margin-left: -2px; }
+        .sec-hand { width: 2px; height: 85px; background-color: #e63946; margin-left: -1px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="left-box">
+            <div id="quote">正在載入佳句...</div>
+        </div>
+
+        <div class="right-box">
+            <div class="calendar-box" id="calendar-time">2026 / 01 / 01 00:00:00</div>
+
+            <div class="clock">
+                <div class="number num12">12</div>
+                <div class="number num3">3</div>
+                <div class="number num6">6</div>
+                <div class="number num9">9</div>
+
+                <div class="hand hour-hand" id="hour-hand"></div>
+                <div class="hand min-hand" id="min-hand"></div>
+                <div class="hand sec-hand" id="sec-hand"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 100句中文佳句資料庫 ---
+        const quotes = [
+            "必須在奮鬥中求生存，在永不放棄中見曙光。", "偉大的作品不是靠力量，而是靠堅持來完成的。",
+            "生活不是等待暴風雨過去，而是學會在雨中跳舞。", "種一棵樹最好的時間是十年前，其次是現在。",
+            "不為模糊不清的未來擔憂，只為清清楚楚的現在努力。", "成功不是終點，失敗也不是終結，唯有前進的勇氣才是永恆。",
+            "願你的生命有夠多的雲翳，造成一個美麗的黃昏。", "每個人都是自己命運的建築師。",
+            "卓越不是一個行為，而是一個習慣。", "你必須非常努力，才能看起來毫不費力。",
+            "星光不問趕路人，時光不負有心人。", "當你真心渴望某樣東西時，整個宇宙都會聯合起來幫助你。",
+            "生命不在於活得長，而在於活得精彩。", "昨天的歷史，明天的謎團，今天是上天的禮物。",
+            "生活就像騎自行車，為了保持平衡，你必須不斷前進。", "走得最慢的人，只要不喪失目標，也比漫無目的地徘徊的人走得快。",
+            "世上無難事，只怕有心人。", "失敗是堅韌的最後考驗。",
+            "只有把抱怨環境的心情，化為上進的力量，才是成功的保證。", "知之者不如好之者，好之者不如樂之者。",
+            "生命的意義在於設身處地替人著想，憂他人之憂，樂他人之樂。", "生當如夏花之絢爛，死當如秋葉之靜美。",
+            "如果你想走到高處，就要用自己的兩條腿，不要讓別人把你抱到高處。", "沉沉暮色中，最亮的是點點螢火；漫漫長夜裡，最美的是皎皎明月。",
+            "即使翅膀斷了，心也要飛翔。", "行動是治癒恐懼的良藥，而猶豫、拖延將不斷滋養恐懼。",
+            "最困難的時候，往往就是離成功不遠的時候。", "山不辭土故能成其高，海不辭水故能導其深。",
+            "生活可以平凡，但生命不能平庸。", "每一個不曾起舞的日子，都是對生命的辜負。",
+            "不飛則已，一飛沖天；不鳴則已，一鳴驚人。", "千里之行，始於足下。",
+            "志不强者智不達，言不信者行不果。", "沒有隨隨便便的成功，背後都是不為人知的努力。",
+            "青、取之於藍而青於藍；冰、水為之而寒於水。", "玉不琢，不成器；人不學，不知道。",
+            "路漫漫其修遠兮，吾將上下而求索。", "精誠所至，金石為開。",
+            "學而不思則罔，思而不學則殆。", "鍥而舍之，朽木不折；鍥而不舍，金石可鏤。",
+            "會當凌絕頂，一覽眾山小。", "讀萬卷書，行萬里路。",
+            "海納百川，有容乃大；壁立千仞，無欲則剛。", "老當益壯，寧移白首之心；窮且益堅，不墜青雲之志。",
+            "不畏浮雲遮望眼，自緣身在最高層。", "欲窮千里目，更上一層樓。",
+            "少壯不努力，老大徒傷悲。", "博學之，審問之，慎思之，明辨之，篤行之。",
+            "長風破浪會有時，直掛雲帆濟滄海。", "天生我材必有用，千金散盡還復來。",
+            "天下興亡，匹夫有責。", "富貴不能淫，貧賤不能移，威武不能屈。",
+            "位卑未敢忘憂國，事定猶須待闔棺。", "紙上得來終覺淺，絕知此事要躬行。",
+            "問渠那得清如許？為有源頭活水來。", "黑髮不知勤學早，白首方悔讀書遲。",
+            "近水樓台先得月，向陽花木易為春。", "采得百花成蜜後，為誰辛苦為誰甜？",
+            "時光容易把人拋，紅了櫻桃，綠了芭蕉。", "春蠶到死絲方盡，蠟炬成灰淚始乾。",
+            "落紅不是無情物，化作春泥更護花。", "不經一番寒徹骨，焉得梅花撲鼻香。",
+            "寶劍鋒從磨礪出，梅花香自苦寒來。", "千淘萬漉雖辛苦，吹盡狂沙始到金。",
+            "山重水複疑無路，柳暗花明又一村。", "橫看成嶺側成峰，遠近高低各不同。",
+            "先天下之憂而憂，後天下之樂而樂。", "風聲雨聲讀書聲聲聲入耳，家事國事天下事事事關心。",
+            "明月松間照，清泉石上流。", "大漠孤煙直，長河落日圓。",
+            "海內存知己，天涯若比鄰。", "莫愁前路無知己，天下誰人不識君。",
+            "同是天涯淪落人，相逢何必曾相識。", "身無彩鳳雙飛翼，心有靈犀一點通。",
+            "在天願作比翼鳥，在地願為連理枝。", "兩情若是久長時，又豈在朝朝暮暮。",
+            "但願人長久，千里共嬋娟。", "回首向來蕭瑟處，歸去，也無風雨也無晴。",
+            "人有悲歡離合，月有陰晴圓缺，此事古難全。", "生當作人傑，死亦為鬼雄。",
+            "尋尋覓覓，冷冷清清，淒淒慘慘戚戚。", "三十功名塵與土，八千里路雲和月。",
+            "莫等閒、白了少年頭，空悲切。", "人生自古誰無死？留取丹心照汗青。",
+            "不塞不流，不止不行。", "業精於勤，荒於嬉；行成於思，毀於隨。",
+            "讀書破萬卷，下筆如有神。", "筆落驚風雨，詩成泣鬼神。",
+            "出淤泥而不染，濯清漣而不妖。", "水至清則無魚，人至察則無徒。",
+            "城門失火，殃及池魚。", "前事不忘，後事之師。",
+            "人非聖賢，孰能無過？過而能改，善莫大焉。", "鞠躬盡瘁，死而後已。",
+            "燕雀安知鴻鵠之志哉？", "項莊舞劍，意在沛公。",
+            "人固有一死，或重於泰山，或輕於鴻毛。", "少數人的勇敢，往往能點燃多數人的希望。",
+            "智者千慮，必有一失；愚者千慮，必有一得。", "不入虎穴，焉得虎子。"
+        ];
+
+        let quoteIndex = 0;
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        shuffle(quotes);
+
+        function updateQuote() {
+            const quoteElem = document.getElementById('quote');
+            quoteElem.style.opacity = 0;
+            setTimeout(() => {
+                quoteElem.innerText = quotes[quoteIndex];
+                quoteElem.style.opacity = 1;
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+            }, 500);
+        }
+
+        updateQuote();
+        setInterval(updateQuote, 60000); // 1分鐘換一句
+
+
+        // --- 2. 時鐘、日曆與時間更新邏輯 ---
+        function updateClockAndTime() {
+            const now = new Date();
+
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const date = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('calendar-time').innerText = `${year} / ${month} / ${date} ${hours}:${minutes}:${seconds}`;
+
+            const secDegrees = (now.getSeconds() / 60) * 360;
+            const minDegrees = (now.getMinutes() / 60) * 360 + (now.getSeconds() / 60) * 6;
+            const hourDegrees = (now.getHours() / 12) * 360 + (now.getMinutes() / 60) * 30;
+
+            document.getElementById('sec-hand').style.transform = `rotate(${secDegrees}deg)`;
+            document.getElementById('min-hand').style.transform = `rotate(${minDegrees}deg)`;
+            document.getElementById('hour-hand').style.transform = `rotate(${hourDegrees}deg)`;
+        }
+
+        setInterval(updateClockAndTime, 1000);
+        updateClockAndTime();
+    </script>
+</body>
+</html>
